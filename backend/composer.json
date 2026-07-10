@@ -1,0 +1,17 @@
+{
+  "name": "loomify/backend",
+  "description": "Loomify Fashion E-Commerce Core PHP API",
+  "type": "project",
+  "require": {
+    "php": ">=8.2",
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "autoload": {
+    "classmap": [
+      "controllers/",
+      "helpers/",
+      "models/",
+      "middleware/"
+    ]
+  }
+}
