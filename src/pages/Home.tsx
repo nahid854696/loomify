@@ -70,20 +70,29 @@ export default function Home() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [f, tr, n, fl, c, b] = await Promise.all([
-        productService.list({ featured: "1", limit: "8" }),
-        productService.list({ trending: "1", limit: "8" }),
-        productService.list({ new: "1", limit: "8" }),
-        productService.list({ flash: "1", limit: "8" }),
-        categoryService.list(),
-        brandService.list(),
-      ]);
-      setFeatured(f.data?.products || []);
-      setTrending(tr.data?.products || []);
-      setNewArrivals(n.data?.products || []);
-      setFlash(fl.data?.products || []);
-      setCategories(c.data?.categories || []);
-      setBrands(b.data?.brands || []);
+      try {
+        const [f, tr, n, fl, c, b] = await Promise.all([
+          productService.list({ featured: "1", limit: "8" }),
+          productService.list({ trending: "1", limit: "8" }),
+          productService.list({ new: "1", limit: "8" }),
+          productService.list({ flash: "1", limit: "8" }),
+          categoryService.list(),
+          brandService.list(),
+        ]);
+        setFeatured(f.data?.products || []);
+        setTrending(tr.data?.products || []);
+        setNewArrivals(n.data?.products || []);
+        setFlash(fl.data?.products || []);
+        setCategories(c.data?.categories || []);
+        setBrands(b.data?.brands || []);
+      } catch {
+        setFeatured([]);
+        setTrending([]);
+        setNewArrivals([]);
+        setFlash([]);
+        setCategories([]);
+        setBrands([]);
+      }
       setLoading(false);
     })();
   }, []);

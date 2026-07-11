@@ -15,7 +15,7 @@ class Database
                 'mysql:host=%s;port=%s;dbname=%s;charset=%s',
                 $cfg['host'],
                 $cfg['port'],
-                $cfg['loomify_db'],
+                $cfg['dbname'],
                 $cfg['charset']
             );
 
