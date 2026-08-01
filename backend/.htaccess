@@ -1,0 +1,11 @@
+# ============================================================
+# Loomify Backend — Deny direct access
+# ============================================================
+RewriteEngine On
+
+# Allow access to api/ and uploads/ directories
+RewriteRule ^(api|uploads)/ - [L]
+
+# Deny access to everything else
+RewriteRule .* - [F,L]
+

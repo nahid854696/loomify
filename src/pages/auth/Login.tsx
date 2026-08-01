@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 type Form = { email: string; password: string; remember: boolean };
 
 export default function Login() {
-  const { login, user } = useApp();
+  const { login } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(false);
@@ -22,7 +22,8 @@ export default function Login() {
     setLoading(false);
     if (res.success) {
       const from = (location.state as { from?: string })?.from;
-      const role = user?.role || "customer";
+      const userRaw = localStorage.getItem("loomify_user");
+      const role = userRaw ? JSON.parse(userRaw).role : "customer";
       Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Welcome back", showConfirmButton: false, timer: 1500 });
       navigate(from || (role === "admin" ? "/admin" : "/dashboard"));
     } else {

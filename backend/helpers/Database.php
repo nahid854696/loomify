@@ -10,7 +10,11 @@ class Database
     public static function getInstance(): PDO
     {
         if (self::$instance === null) {
-            $cfg = require __DIR__ . '/../config/database.php';
+            // Prefer the production credentials when present (deployment).
+            $dbFile = file_exists(__DIR__ . '/../config/database.production.php')
+                ? __DIR__ . '/../config/database.production.php'
+                : __DIR__ . '/../config/database.php';
+            $cfg = require $dbFile;
             $dsn = sprintf(
                 'mysql:host=%s;port=%s;dbname=%s;charset=%s',
                 $cfg['host'],

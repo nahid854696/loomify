@@ -3,25 +3,19 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FiHeart, FiMenu, FiMoon, FiSearch, FiShoppingBag, FiSun, FiUser, FiX } from "react-icons/fi";
 import Logo from "@/components/ui/Logo";
 import { useApp } from "@/context/AppContext";
-import { categoryService } from "@/services/api";
-import type { Category } from "@/data/demoData";
+import { categories } from "@/data/demoData";
 
 export default function Navbar() {
   const { cartCount, theme, toggleTheme, user, searchQuery, setSearchQuery, wishlistIds } = useApp();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    categoryService.list().then((r) => setCategories(r.data?.categories || []));
   }, []);
 
   const onSearch = (e: React.FormEvent) => {
@@ -99,22 +93,18 @@ export default function Navbar() {
         </div>
 
         {searchOpen && (
-<form onSubmit={onSearch} className="pb-4 pt-2 lg:pt-4">
-  <div className="relative">
-    <FiSearch
-      size={20}
-      className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-    />
-
-    <input
-      autoFocus
-      value={searchQuery}
-      onChange={(e) => setSearchQuery(e.target.value)}
-      placeholder="Search dresses, sneakers, brands..."
-      className="w-full h-14 rounded-xl border border-gray-700 bg-[#1a1a1a] text-white placeholder:text-gray-400 pl-14 pr-4 focus:outline-none focus:ring-2 focus:ring-amber-500"
-    />
-  </div>
-</form>
+          <form onSubmit={onSearch} className="pb-4">
+            <div className="relative">
+              <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search dresses, sneakers, brands..."
+                className="input-loom pl-11"
+              />
+            </div>
+          </form>
         )}
       </div>
 

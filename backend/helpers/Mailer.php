@@ -8,7 +8,7 @@ class Mailer
 {
     public static function send(string $to, string $subject, string $htmlBody, string $altBody = ''): bool
     {
-        $config = require __DIR__ . '/../config/app.php';
+        $config = loomify_config();
         $mailCfg = $config['mail'];
 
         // Dev mode: log emails instead of sending

@@ -10,8 +10,9 @@ import {
   YAxis,
 } from "recharts";
 import { FiAlertTriangle, FiDownload } from "react-icons/fi";
-import { adminService, categoryService, brandService } from "@/services/api";
-import type { Category, Coupon, Order, Product, User, Brand } from "@/data/demoData";
+import { adminService, categoryService } from "@/services/api";
+import type { Category, Coupon, Order, Product, User } from "@/data/demoData";
+import { brands } from "@/data/demoData";
 import Swal from "sweetalert2";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -128,15 +129,13 @@ export function AdminOverview() {
 export function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [editing, setEditing] = useState<Product | null>(null);
   const { register, handleSubmit, reset, setValue } = useForm();
 
   const load = async () => {
-    const [p, c, b] = await Promise.all([adminService.products(), categoryService.list(), brandService.list()]);
+    const [p, c] = await Promise.all([adminService.products(), categoryService.list()]);
     setProducts(p.data?.products || []);
     setCategories(c.data?.categories || []);
-    setBrands(b.data?.brands || []);
   };
   useEffect(() => { load(); }, []);
 
@@ -295,28 +294,15 @@ export function AdminCategories() {
                 <h3 className="font-display text-xl">{c.name}</h3>
                 <p className="text-xs text-muted mt-1">{c.slug} · {c.product_count || 0} products</p>
               </div>
-               <button
-                 className="text-rose text-sm"
-                 onClick={async () => {
-                   const conf = await Swal.fire({
-                     title: "Delete category?",
-                     text: "This action cannot be undone.",
-                     showCancelButton: true,
-                     confirmButtonColor: "#141414",
-                   });
-                   if (conf.isConfirmed) {
-                     const res = await categoryService.remove(c.id);
-                     if (res.success) {
-                       Swal.fire({ icon: "success", title: "Category deleted.", confirmButtonColor: "#141414", timer: 1200, toast: true, position: "top-end" });
-                       load();
-                     } else {
-                       Swal.fire({ icon: "error", title: res.message || "Delete failed", confirmButtonColor: "#141414" });
-                     }
-                   }
-                 }}
-               >
-                 Delete
-               </button>
+              <button
+                className="text-rose text-sm"
+                onClick={async () => {
+                  await categoryService.remove(c.id);
+                  load();
+                }}
+              >
+                Delete
+              </button>
             </div>
           </div>
         ))}
@@ -539,19 +525,11 @@ export function AdminMessages() {
 
 export function AdminSettings() {
   const [settings, setSettings] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
   useEffect(() => {
     adminService.settings().then((r) => setSettings(r.data?.settings || {}));
   }, []);
 
   const entries = useMemo(() => Object.entries(settings), [settings]);
-
-  const save = async () => {
-    setSaving(true);
-    const res = await adminService.updateSettings(settings);
-    Swal.fire({ icon: res.success ? "success" : "error", title: res.message || "Settings saved", confirmButtonColor: "#141414" });
-    setSaving(false);
-  };
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -567,8 +545,11 @@ export function AdminSettings() {
             />
           </div>
         ))}
-        <button className="btn-primary" onClick={save} disabled={saving}>
-          {saving ? "Saving..." : "Save settings"}
+        <button
+          className="btn-primary"
+          onClick={() => Swal.fire({ icon: "success", title: "Settings saved (demo)", confirmButtonColor: "#141414" })}
+        >
+          Save settings
         </button>
       </div>
     </div>

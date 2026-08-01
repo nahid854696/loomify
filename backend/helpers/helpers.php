@@ -3,6 +3,26 @@
  * Shared utility functions
  */
 
+/**
+ * Load the Loomify app config.
+ *
+ * Prefers the production config (app.production.php) when present so the same
+ * codebase works in local dev (XAMPP + vite) and on a live host (InfinityFree)
+ * without manual edits.
+ *
+ * @return array<string, mixed>
+ */
+function loomify_config(): array
+{
+    static $config = null;
+    if ($config === null) {
+        $config = file_exists(__DIR__ . '/../config/app.production.php')
+            ? require __DIR__ . '/../config/app.production.php'
+            : require __DIR__ . '/../config/app.php';
+    }
+    return $config;
+}
+
 function slugify(string $text): string
 {
     $text = strtolower(trim($text));
@@ -59,7 +79,7 @@ function logActivity(?int $adminId, string $action, string $details = ''): void
 
 function secureUpload(array $file, string $subdir = 'products'): ?string
 {
-    $config = require __DIR__ . '/../config/app.php';
+    $config = loomify_config();
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
         return null;
     }
@@ -88,22 +108,56 @@ function secureUpload(array $file, string $subdir = 'products'): ?string
     return $subdir . '/' . $filename;
 }
 
+/**
+ * Build an absolute URL for a stored asset path.
+ * - External URLs (http/https/data) are returned unchanged.
+ * - Relative uploads paths (e.g. `uploads/products/x.jpg`) are resolved against
+ *   the backend API base (derived from app.php `api_url`).
+ */
+function assetUrl(?string $path): ?string
+{
+    if (!$path) {
+        return null;
+    }
+    if (preg_match('#^(https?:|data:|blob:)#i', $path)) {
+        return $path;
+    }
+    $config = loomify_config();
+    $base = preg_replace('#/api/?$#', '', rtrim($config['api_url'] ?? '', '/'));
+    return rtrim($base, '/') . '/uploads/' . ltrim($path, '/');
+}
+
 function productRow(array $row): array
 {
-    $row['price'] = (float)$row['price'];
-    $row['discount_price'] = $row['discount_price'] !== null ? (float)$row['discount_price'] : null;
-    $row['rating'] = (float)$row['rating'];
-    $row['stock'] = (int)$row['stock'];
-    $row['review_count'] = (int)$row['review_count'];
+    $row['price'] = (float)($row['price'] ?? 0);
+    $row['discount_price'] = ($row['discount_price'] ?? null) !== null ? (float)$row['discount_price'] : null;
+    $row['rating'] = (float)($row['rating'] ?? 0);
+    $row['stock'] = (int)($row['stock'] ?? 0);
+    $row['review_count'] = (int)($row['review_count'] ?? 0);
     $row['is_featured'] = (bool)$row['is_featured'];
     $row['is_trending'] = (bool)$row['is_trending'];
     $row['is_new'] = (bool)$row['is_new'];
     $row['is_flash_sale'] = (bool)$row['is_flash_sale'];
     $row['sizes'] = is_string($row['sizes'] ?? null) ? json_decode($row['sizes'], true) : ($row['sizes'] ?? []);
     $row['colors'] = is_string($row['colors'] ?? null) ? json_decode($row['colors'], true) : ($row['colors'] ?? []);
+    // Normalize stored image path: legacy double-encoding (from htmlspecialchars
+    // on update) breaks image loading. Collapse &amp;amp;/&amp; back to & for
+    // locally-stored URLs. assetUrl() intentionally keeps external URLs raw.
+    $storedImage = $row['image'] ?? ($row['thumbnail'] ?? null);
+    if (is_string($storedImage) && !preg_match('#^(https?:|data:|blob:)#i', $storedImage)) {
+        $storedImage = html_entity_decode($storedImage, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    $row['image_path'] = $storedImage;
+    $row['thumbnail'] = assetUrl($storedImage);
+    $row['image'] = assetUrl($storedImage);
+    if (empty($row['brand']) && !empty($row['brand_name'])) {
+        $row['brand'] = $row['brand_name'];
+    }
     $final = $row['discount_price'] ?? $row['price'];
     $row['final_price'] = (float)$final;
-    $row['discount_percent'] = $row['discount_price']
+    // Clamp: corrupted data (discount_price > price) previously returned
+    // negative percentages. Show 0 instead of a nonsensical "-748%".
+    $row['discount_percent'] = ($row['discount_price'] && $row['discount_price'] < $row['price'])
         ? (int)round((($row['price'] - $row['discount_price']) / $row['price']) * 100)
         : 0;
     return $row;

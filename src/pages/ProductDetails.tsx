@@ -26,20 +26,14 @@ export default function ProductDetails() {
     if (!slug) return;
     (async () => {
       setLoading(true);
-      try {
-        const res = await productService.get(slug);
-        if (res.success && res.data?.product) {
-          const p = res.data.product as Product;
-          setProduct(p);
-          setSize(p.sizes?.[0] || "");
-          setColor(p.colors?.[0] || "");
-          setActiveImg(p.images?.[0]?.image_path || p.thumbnail);
-        } else {
-          setProduct(null);
-        }
-      } catch {
-        setProduct(null);
-      }
+      const res = await productService.get(slug);
+      if (res.success && res.data?.product) {
+        const p = res.data.product as Product;
+        setProduct(p);
+        setSize(p.sizes?.[0] || "");
+        setColor(p.colors?.[0] || "");
+        setActiveImg(p.images?.[0]?.image_path || p.thumbnail);
+      } else setProduct(null);
       setLoading(false);
     })();
   }, [slug]);

@@ -1,0 +1,28 @@
+<?php
+/**
+ * Loomify Database Configuration — PRODUCTION (InfinityFree)
+ *
+ * INSTRUCTIONS:
+ * 1. Log in to InfinityFree control panel: https://cp.infinityfree.com/
+ * 2. Go to "MySQL Databases" (or similar)
+ * 3. Create a new MySQL database
+ * 4. Copy THIS file to database.production.php
+ * 5. Fill in the credentials from InfinityFree
+ * 6. IMPORTANT: Keep database.production.php SECRET — never commit it to Git
+ *
+ * Typical InfinityFree MySQL credentials pattern:
+ *   Host:     sqlXXX.infinityfree.com  (or mysql.xxx.000webhost.com)
+ *   Database: if0_xxxxxx_loomify_db
+ *   Username: if0_xxxxxx
+ *   Password: (the password you set)
+ *   Port:     3306
+ */
+
+return [
+    'host'     => 'sqlXXX.infinityfree.com',   // ← CHANGE THIS to your MySQL host
+    'port'     => '3306',
+    'dbname'   => 'if0_XXXXXX_loomify_db',      // ← CHANGE THIS to your database name
+    'username' => 'if0_XXXXXX',                 // ← CHANGE THIS to your username
+    'password' => 'your_infinityfree_password', // ← CHANGE THIS to your password
+    'charset'  => 'utf8mb4',
+];

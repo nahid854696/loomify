@@ -8,7 +8,7 @@ if (str_starts_with($token, 'Bearer ')) {
 $parts = explode('.', $token);
 $payload = $parts[0] ?? '';
 $sig = $parts[1] ?? '';
-$config = require __DIR__ . '/../config/app.php';
+$config = loomify_config();
 $expected = hash_hmac('sha256', $payload, $config['secret_key']);
 $valid = hash_equals($expected, $sig);
 $data = json_decode(base64_decode($payload), true);

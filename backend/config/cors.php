@@ -3,7 +3,10 @@
  * CORS headers for React frontend
  */
 
-$config = require __DIR__ . '/app.php';
+// Prefer production config when deployed (auto-detected like Database.php).
+$config = file_exists(__DIR__ . '/app.production.php')
+    ? require __DIR__ . '/app.production.php'
+    : require __DIR__ . '/app.php';
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
 if (in_array($origin, $config['allowed_origins'], true)) {

@@ -129,7 +129,10 @@ class ProductController
         $imgStmt = $db->prepare('SELECT id, image_path, sort_order FROM product_images WHERE product_id = ? ORDER BY sort_order');
         $imgStmt->execute([$product['id']]);
         $product = productRow($product);
-        $product['images'] = $imgStmt->fetchAll();
+        $product['images'] = array_map(static function (array $image): array {
+            $image['image_path'] = assetUrl($image['image_path'] ?? null);
+            return $image;
+        }, $imgStmt->fetchAll());
 
         $revStmt = $db->prepare(
             'SELECT r.*, u.full_name, u.avatar FROM reviews r
@@ -204,7 +207,7 @@ class ProductController
             $data['features'] ?? '',
             (float)$data['price'],
             isset($data['discount_price']) && $data['discount_price'] !== '' ? (float)$data['discount_price'] : null,
-            $data['thumbnail'] ?? null,
+            isset($data['thumbnail']) && is_string($data['thumbnail']) ? trim($data['thumbnail']) : ($data['thumbnail'] ?? null),
             json_encode($data['sizes'] ?? []),
             json_encode($data['colors'] ?? []),
             (int)($data['stock'] ?? 0),
@@ -252,6 +255,11 @@ class ProductController
                     $params[] = $data[$f] === '' || $data[$f] === null ? null : (float)$data[$f];
                 } elseif (in_array($f, ['brand_id', 'category_id', 'stock'], true)) {
                     $params[] = $data[$f] === '' || $data[$f] === null ? null : (int)$data[$f];
+                } elseif ($f === 'thumbnail') {
+                    // IMPORTANT: store the thumbnail URL raw.
+                    // Validator::sanitize() runs htmlspecialchars() and corrupts
+                    // "&" → "&amp;amp;" in image URLs, breaking rendering.
+                    $params[] = is_string($data[$f]) ? trim($data[$f]) : $data[$f];
                 } else {
                     $params[] = is_string($data[$f]) ? Validator::sanitize($data[$f]) : $data[$f];
                 }

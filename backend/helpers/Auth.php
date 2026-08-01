@@ -8,7 +8,7 @@ class Auth
     public static function startSession(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            $config = require __DIR__ . '/../config/app.php';
+            $config = loomify_config();
             session_name('loomify_session');
             session_set_cookie_params([
                 'lifetime' => 86400 * 7,
@@ -65,24 +65,11 @@ class Auth
         // Remember-me cookie
         if (!empty($_COOKIE['loomify_remember'])) {
             $db = Database::getInstance();
-            $stmt = $db->prepare('SELECT id FROM users WHERE remember_token = ? AND status = "active" LIMIT 1');
+            $stmt = $db->prepare('SELECT * FROM users WHERE remember_token = ? AND status = "active" LIMIT 1');
             $stmt->execute([$_COOKIE['loomify_remember']]);
             $user = $stmt->fetch();
             if ($user) {
                 self::login($user, true);
-                return true;
-            }
-        }
-
-        // Bearer token
-        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
-        if ($header) {
-            $tokenUser = self::userFromToken($header);
-            if ($tokenUser) {
-                $_SESSION['user_id'] = (int)$tokenUser['id'];
-                $_SESSION['user_role'] = $tokenUser['role'];
-                $_SESSION['user_email'] = $tokenUser['email'];
-                $_SESSION['logged_in'] = true;
                 return true;
             }
         }
@@ -147,7 +134,7 @@ class Auth
     /** Simple token for SPA Authorization header support */
     public static function createToken(array $user): string
     {
-        $config = require __DIR__ . '/../config/app.php';
+        $config = loomify_config();
         $payload = base64_encode(json_encode([
             'uid'  => (int)$user['id'],
             'role' => $user['role'],
@@ -170,7 +157,7 @@ class Auth
             return null;
         }
         [$payload, $sig] = $parts;
-        $config = require __DIR__ . '/../config/app.php';
+        $config = loomify_config();
         $expected = hash_hmac('sha256', $payload, $config['secret_key']);
         if (!hash_equals($expected, $sig)) {
             return null;

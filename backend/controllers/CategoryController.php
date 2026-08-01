@@ -40,9 +40,8 @@ class CategoryController
             $data['parent_id'] ?? null,
             $data['status'] ?? 'active',
         ]);
-        $id = (int)$db->lastInsertId();
         logActivity((int)$admin['id'], 'category.create', $data['name']);
-        Response::success(['id' => $id], 'Category created.', 201);
+        Response::success(['id' => (int)$db->lastInsertId()], 'Category created.', 201);
     }
 
     public static function update(string $id): void
@@ -123,8 +122,7 @@ class BrandController
             $data['logo'] ?? null,
             $data['status'] ?? 'active',
         ]);
-        $id = (int)$db->lastInsertId();
         logActivity((int)$admin['id'], 'brand.create', $data['name']);
-        Response::success(['id' => $id], 'Brand created.', 201);
+        Response::success(['id' => (int)$db->lastInsertId()], 'Brand created.', 201);
     }
 }

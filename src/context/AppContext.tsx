@@ -55,35 +55,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const refreshUser = useCallback(async () => {
-    try {
-      const res = await authService.me();
-      if (res.success && res.data?.user) {
-        setUser(res.data.user);
-      } else {
-        setUser(null);
-      }
-    } catch {
+    const res = await authService.me();
+    if (res.success && res.data?.user) {
+      setUser(res.data.user);
+      localStorage.setItem("loomify_user", JSON.stringify(res.data.user));
+    } else {
       setUser(null);
     }
   }, []);
 
   const refreshCart = useCallback(async () => {
-    try {
-      const res = await cartService.get();
-      if (res.success && res.data?.items) setCart(res.data.items);
-    } catch {
-      setCart([]);
-    }
+    const res = await cartService.get();
+    if (res.success && res.data?.items) setCart(res.data.items);
   }, []);
 
   const refreshWishlist = useCallback(async () => {
-    try {
-      const res = await wishlistService.list();
-      if (res.success && res.data?.items) {
-        setWishlistIds(res.data.items.map((p: Product) => p.id));
-      }
-    } catch {
-      setWishlistIds([]);
+    const res = await wishlistService.list();
+    if (res.success && res.data?.items) {
+      setWishlistIds(res.data.items.map((p: Product) => p.id));
     }
   }, []);
 
@@ -98,77 +87,49 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refreshUser, refreshCart, refreshWishlist]);
 
   const login = async (email: string, password: string, remember = false) => {
-    try {
-      const res = await authService.login(email, password, remember);
-      if (res.success && res.data?.user) {
-        setUser(res.data.user);
-        await refreshCart();
-        await refreshWishlist();
-      }
-      return { success: !!res.success, message: res.message || "", errors: res.errors };
-    } catch (e) {
-      return { success: false, message: e instanceof Error ? e.message : "Login failed." };
+    const res = await authService.login(email, password, remember);
+    if (res.success && res.data?.user) {
+      setUser(res.data.user);
+      await refreshCart();
+      await refreshWishlist();
     }
+    return { success: !!res.success, message: res.message || "", errors: res.errors };
   };
 
   const logout = async () => {
-    try {
-      await authService.logout();
-    } catch {
-      // ignore logout errors
-    }
+    await authService.logout();
     setUser(null);
     setCart([]);
     setWishlistIds([]);
   };
 
   const register = async (payload: Record<string, string>) => {
-    try {
-      const res = await authService.register(payload);
-      return { success: !!res.success, message: res.message || "", data: res.data };
-    } catch (e) {
-      return { success: false, message: e instanceof Error ? e.message : "Registration failed." };
-    }
+    const res = await authService.register(payload);
+    return { success: !!res.success, message: res.message || "", data: res.data };
   };
 
   const addToCart = async (payload: { product_id: number; quantity?: number; size?: string; color?: string }) => {
-    try {
-      const res = await cartService.add(payload);
-      if (res.success) await refreshCart();
-      return { success: !!res.success, message: res.message || "" };
-    } catch (e) {
-      return { success: false, message: e instanceof Error ? e.message : "Failed to add to cart." };
-    }
+    const res = await cartService.add(payload);
+    if (res.success) await refreshCart();
+    return { success: !!res.success, message: res.message || "" };
   };
 
   const updateCartItem = async (id: number, quantity: number) => {
-    try {
-      await cartService.update(id, quantity);
-      await refreshCart();
-    } catch (e) {
-      console.error(e);
-    }
+    await cartService.update(id, quantity);
+    await refreshCart();
   };
 
   const removeCartItem = async (id: number) => {
-    try {
-      await cartService.remove(id);
-      await refreshCart();
-    } catch (e) {
-      console.error(e);
-    }
+    await cartService.remove(id);
+    await refreshCart();
   };
 
   const toggleWishlist = async (productId: number) => {
-    try {
-      const res = await wishlistService.toggle(productId);
-      if (res.success) {
-        setWishlistIds((prev) =>
-          res.data?.wishlisted ? [...new Set([...prev, productId])] : prev.filter((id) => id !== productId)
-        );
-      }
-    } catch (e) {
-      console.error(e);
+    const res = await wishlistService.toggle(productId);
+    if (res.success) {
+      setWishlistIds((prev) =>
+        res.data?.wishlisted ? [...new Set([...prev, productId])] : prev.filter((id) => id !== productId)
+      );
     }
   };
 

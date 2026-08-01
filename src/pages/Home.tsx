@@ -4,8 +4,9 @@ import { motion } from "framer-motion";
 import { FiArrowRight, FiClock, FiStar } from "react-icons/fi";
 import ProductCard from "@/components/ui/ProductCard";
 import { ProductSkeleton } from "@/components/ui/Skeleton";
-import { productService, categoryService, brandService } from "@/services/api";
-import type { Brand, Category, Product } from "@/data/demoData";
+import { productService, categoryService } from "@/services/api";
+import type { Category, Product } from "@/data/demoData";
+import { blogPosts, brands, instagramImages, testimonials } from "@/data/demoData";
 
 export default function Home() {
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -13,7 +14,6 @@ export default function Home() {
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [flash, setFlash] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
   const [slide, setSlide] = useState(0);
 
@@ -41,27 +41,6 @@ export default function Home() {
     },
   ];
 
-  const blogPosts = [
-    { id: 1, title: "Spring 2026 Color Forecast", excerpt: "Soft metallics and botanical greens define the season's most wearable palette.", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800", date: "Mar 2, 2026", author: "Editorial" },
-    { id: 2, title: "The Quiet Luxury Edit", excerpt: "Why understated craftsmanship is outshining logos this year.", image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800", date: "Feb 18, 2026", author: "Style Desk" },
-    { id: 3, title: "How to Style Linen Year-Round", excerpt: "Layering tricks that keep linen relevant beyond summer.", image: "https://images.unsplash.com/photo-1558171813-4c088753af8f?w=800", date: "Jan 30, 2026", author: "Loom Lab" },
-  ];
-
-  const testimonials = [
-    { id: 1, name: "Maya R.", role: "Stylist", text: "Loomify feels like a boutique that actually gets modern luxury. Packaging alone is worth the order.", rating: 5 },
-    { id: 2, name: "Daniel K.", role: "Creative Director", text: "The Midnight Blazer has become my uniform. Fit is impeccable.", rating: 5 },
-    { id: 3, name: "Priya S.", role: "Founder", text: "From checkout to delivery, everything felt premium. Already on my third order.", rating: 5 },
-  ];
-
-  const instagramImages = [
-    "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400",
-    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400",
-    "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?w=400",
-    "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400",
-    "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=400",
-    "https://images.unsplash.com/photo-1485462537746-965f33f7f6a7?w=400",
-  ];
-
   useEffect(() => {
     const t = setInterval(() => setSlide((s) => (s + 1) % heroes.length), 5500);
     return () => clearInterval(t);
@@ -70,29 +49,18 @@ export default function Home() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      try {
-        const [f, tr, n, fl, c, b] = await Promise.all([
-          productService.list({ featured: "1", limit: "8" }),
-          productService.list({ trending: "1", limit: "8" }),
-          productService.list({ new: "1", limit: "8" }),
-          productService.list({ flash: "1", limit: "8" }),
-          categoryService.list(),
-          brandService.list(),
-        ]);
-        setFeatured(f.data?.products || []);
-        setTrending(tr.data?.products || []);
-        setNewArrivals(n.data?.products || []);
-        setFlash(fl.data?.products || []);
-        setCategories(c.data?.categories || []);
-        setBrands(b.data?.brands || []);
-      } catch {
-        setFeatured([]);
-        setTrending([]);
-        setNewArrivals([]);
-        setFlash([]);
-        setCategories([]);
-        setBrands([]);
-      }
+      const [f, tr, n, fl, c] = await Promise.all([
+        productService.list({ featured: "1", limit: "8" }),
+        productService.list({ trending: "1", limit: "8" }),
+        productService.list({ new: "1", limit: "8" }),
+        productService.list({ flash: "1", limit: "8" }),
+        categoryService.list(),
+      ]);
+      setFeatured(f.data?.products || []);
+      setTrending(tr.data?.products || []);
+      setNewArrivals(n.data?.products || []);
+      setFlash(fl.data?.products || []);
+      setCategories(c.data?.categories || []);
       setLoading(false);
     })();
   }, []);

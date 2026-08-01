@@ -287,9 +287,8 @@ class CouponController
             $data['expires_at'] ?? null,
             $data['status'] ?? 'active',
         ]);
-        $id = (int)$db->lastInsertId();
         logActivity((int)$admin['id'], 'coupon.create', $data['code']);
-        Response::success(['id' => $id], 'Coupon created.', 201);
+        Response::success(['id' => (int)$db->lastInsertId()], 'Coupon created.', 201);
     }
 
     public static function destroy(string $id): void

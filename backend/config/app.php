@@ -29,8 +29,8 @@ return [
 
     // Commerce defaults
     'tax_rate'          => 8,
-    'shipping_flat'     => 80,
-    'free_shipping_min' => 1800,
+    'shipping_flat'     => 1440,
+    'free_shipping_min' => 18000,
     'currency'          => 'BDT',
 
     // Mail (PHPMailer SMTP – configure for production)

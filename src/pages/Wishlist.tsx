@@ -15,12 +15,8 @@ export default function Wishlist() {
     if (!user) return;
     (async () => {
       setLoading(true);
-      try {
-        const res = await wishlistService.list();
-        setItems(res.data?.items || []);
-      } catch {
-        setItems([]);
-      }
+      const res = await wishlistService.list();
+      setItems(res.data?.items || []);
       setLoading(false);
     })();
   }, [user]);

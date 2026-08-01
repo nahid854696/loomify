@@ -22,8 +22,12 @@ require_once __DIR__ . '/../controllers/CategoryController.php';
 require_once __DIR__ . '/../controllers/CartController.php';
 require_once __DIR__ . '/../controllers/OrderController.php';
 require_once __DIR__ . '/../controllers/UserController.php';
+require_once __DIR__ . '/../controllers/ContentController.php';
 
-$config = require __DIR__ . '/../config/app.php';
+// Prefer production config when deployed (same auto-detection as Database.php).
+$config = file_exists(__DIR__ . '/../config/app.production.php')
+    ? require __DIR__ . '/../config/app.production.php'
+    : require __DIR__ . '/../config/app.php';
 date_default_timezone_set($config['timezone']);
 Auth::startSession();
 
@@ -149,6 +153,11 @@ try {
         NewsletterController::subscribe();
     }
 
+    // -------------------- Homepage content --------------------
+    if ($resource === 'content' && $id === 'home' && $method === 'GET') {
+        ContentController::home();
+    }
+
     // -------------------- Admin --------------------
     if ($resource === 'admin') {
         match (true) {
@@ -184,10 +193,8 @@ try {
         if (!in_array($subdir, $allowed, true)) {
             $subdir = 'misc';
         }
-        $config = require __DIR__ . '/../config/app.php';
         $path = secureUpload($_FILES['file'], $subdir);
-        $base = rtrim($config['api_url'], '/');
-        Response::success(['path' => $path, 'url' => $base . '/../uploads/' . $path], 'Uploaded.');
+        Response::success(['path' => $path, 'url' => '../uploads/' . $path], 'Uploaded.');
     }
 
     Response::notFound('Endpoint not found.');
@@ -204,3 +211,4 @@ try {
         500
     );
 }
+

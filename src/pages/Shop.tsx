@@ -46,18 +46,13 @@ export default function Shop() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      try {
-        const res = await productService.list({
-          ...filters,
-          page: String(page),
-          limit: "12",
-        });
-        setProducts(res.data?.products || []);
-        setTotalPages(res.data?.pagination?.pages || 1);
-      } catch {
-        setProducts([]);
-        setTotalPages(1);
-      }
+      const res = await productService.list({
+        ...filters,
+        page: String(page),
+        limit: "12",
+      });
+      setProducts(res.data?.products || []);
+      setTotalPages(res.data?.pagination?.pages || 1);
       setLoading(false);
     })();
   }, [filters, page]);
